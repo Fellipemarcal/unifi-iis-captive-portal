@@ -17,7 +17,7 @@ public class Authorize : IHttpHandler
     private const string UNIFI_SITE_ID   = ""; 
     private const int    TEMPO_MINUTOS   = 60;
     private const string CURL_PATH       = @"";
-    private const string TEMP_DIR        = @"C:";
+    private const string TEMP_DIR        = @"";
 
     public void ProcessRequest(HttpContext context)
     {
