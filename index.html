@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Acesso Visitantes</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand:      #c0392b;
+      --brand-dark: #96281b;
+      --brand-soft: #fdf1f0;
+      --bg:         #f0f2f5;
+      --white:      #ffffff;
+      --text:       #1a1d23;
+      --muted:      #6b7280;
+      --border:     #e5e7eb;
+      --ok:         #16a34a;
+      --error:      #dc2626;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .brand-bar {
+      width: 100%;
+      max-width: 440px;
+      background: var(--brand);
+      border-radius: 14px 14px 0 0;
+      padding: 2rem 2rem 1.8rem;
+      text-align: center;
+    }
+
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      background: rgba(255,255,255,.2);
+      border-radius: 12px;
+      margin: 0 auto 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-icon svg {
+      width: 28px;
+      height: 28px;
+      stroke: #fff;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,.7);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--white);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      padding: 1.8rem 2rem 2rem;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .field { margin-bottom: 1rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      background: #f9fafb;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .field input::placeholder { color: #b0b7c3; }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(192,57,43,.1);
+      background: #fff;
+    }
+
+    .select-wrap { position: relative; }
+
+    .select-wrap::after {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      right: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--muted);
+    }
+
+    .select-wrap select { padding-right: 2rem; cursor: pointer; }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.2rem 0;
+    }
+
+    .terms-box {
+      background: var(--brand-soft);
+      border: 1px solid #f5c6c2;
+      border-radius: 7px;
+      padding: 0.8rem 0.9rem;
+      font-size: 0.76rem;
+      color: #7a3328;
+      line-height: 1.6;
+      margin-bottom: 0.9rem;
+      max-height: 90px;
+      overflow-y: auto;
+    }
+
+    .terms-box::-webkit-scrollbar { width: 3px; }
+    .terms-box::-webkit-scrollbar-thumb { background: #e8a09a; border-radius: 3px; }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-bottom: 1.3rem;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin-top: 2px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-row label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+      line-height: 1.5;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s;
+      letter-spacing: -0.01em;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--brand-dark); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .status {
+      margin-top: 0.9rem;
+      font-size: 0.82rem;
+      min-height: 1.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      text-align: center;
+    }
+
+    .status.ok    { color: var(--ok); }
+    .status.error { color: var(--error); }
+    .status.loading { color: var(--muted); }
+
+    .spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid var(--border);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer {
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      color: #b0b7c3;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="brand-bar">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24">
+        <path d="M1.5 8.5C4.5 5.5 8.5 3.75 12 3.75s7.5 1.75 10.5 4.75"/>
+        <path d="M5 12c1.9-1.9 4.3-3 7-3s5.1 1.1 7 3"/>
+        <path d="M8.5 15.5c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5"/>
+        <circle cx="12" cy="19" r="1.2" fill="white" stroke="none"/>
+      </svg>
+    </div>
+    <div class="brand-name">Empresa</div>
+    <div class="brand-sub">Rede de Visitantes</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Identificação do visitante</div>
+    <p class="card-desc">Preencha seus dados para acessar a internet. O uso desta rede é monitorado.</p>
+
+    <div class="field">
+      <label for="nome">Nome completo</label>
+      <input type="text" id="nome" placeholder="Ex: João da Silva" autocomplete="name" />
+    </div>
+
+    <div class="field">
+      <label for="setor">Setor</label>
+      <div class="select-wrap">
+        <select id="setor">
+          <option value="">— Selecione seu setor —</option>
+          <option value="Administrativo">Administrativo</option>
+          <option value="Producao">Produção</option>
+          <option value="Externo">Externo</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="terms-box">
+      <strong>Termos de uso da rede</strong><br><br>
+      Ao utilizar esta rede Wi-Fi você concorda que:<br>
+      • O acesso é fornecido exclusivamente para fins profissionais e legítimos.<br>
+      • É proibido acessar conteúdo ilegal ou realizar downloads não autorizados.<br>
+      • O tráfego pode ser monitorado e registrado pela equipe de TI da empresa.<br>
+      • O acesso pode ser encerrado a qualquer momento sem aviso prévio.<br>
+      • A Empresa não se responsabiliza por danos decorrentes do uso indevido desta rede.
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="aceitar" />
+      <label for="aceitar">Li e concordo com os Termos de Uso. Confirmo que minhas informações são verdadeiras.</label>
+    </div>
+
+    <button class="btn" id="btnLogin" disabled onclick="autorizarAcesso()">
+      Conectar à internet
+    </button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="footer"> &bull; TI Corporativo &bull; Uso monitorado</div>
+
+<script>
+  var btnLogin = document.getElementById('btnLogin');
+  var aceitar  = document.getElementById('aceitar');
+  var nome     = document.getElementById('nome');
+  var setor    = document.getElementById('setor');
+
+  function verificarCampos() {
+    btnLogin.disabled = !(
+      aceitar.checked &&
+      nome.value.trim().length >= 3 &&
+      setor.value !== ''
+    );
+  }
+
+  aceitar.addEventListener('change', verificarCampos);
+  nome.addEventListener('input', verificarCampos);
+  setor.addEventListener('change', verificarCampos);
+
+  function getParam(name) {
+    var search = window.location.search.substring(1);
+    var vars = search.split('&');
+    for (var i = 0; i < vars.length; i++) {
+      var pair = vars[i].split('=');
+      if (decodeURIComponent(pair[0]) === name)
+        return decodeURIComponent(pair[1] || '');
+    }
+    return null;
+  }
+
+  function setStatus(msg, tipo) {
+    var el = document.getElementById('status');
+    el.className = 'status ' + (tipo || '');
+    el.innerHTML = msg;
+  }
+
+  function autorizarAcesso() {
+    var mac      = getParam('id');
+    var ap       = getParam('ap');
+    var url      = getParam('url');
+    var nomeVal  = nome.value.trim();
+    var setorVal = setor.options[setor.selectedIndex].text;
+
+    if (!mac) {
+      setStatus('&#9888; Parametro de identificacao ausente. Reconecte ao Wi-Fi.', 'error');
+      return;
+    }
+
+    btnLogin.disabled = true;
+    setStatus('<span class="spinner"></span> Liberando acesso, aguarde...', 'loading');
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState === 4) {
+        if (xhr.status === 200) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            if (data.success) {
+              setStatus('&#10003; Acesso liberado! Bem-vindo, ' + nomeVal + '. Redirecionando...', 'ok');
+              setTimeout(function() {
+                window.location.href = url || 'http://www.google.com';
+              }, 2000);
+            } else {
+              setStatus('&#10007; ' + (data.message || 'Nao foi possivel liberar o acesso.'), 'error');
+              btnLogin.disabled = false;
+            }
+          } catch(e) {
+            setStatus('&#10007; Erro ao processar resposta do servidor.', 'error');
+            btnLogin.disabled = false;
+          }
+        } else {
+          setStatus('&#10007; Erro de comunicacao com o servidor. Tente novamente.', 'error');
+          btnLogin.disabled = false;
+        }
+      }
+    };
+
+    xhr.onerror = function() {
+      setStatus('&#10007; Erro de comunicacao com o servidor. Tente novamente.', 'error');
+      btnLogin.disabled = false;
+    };
+
+    xhr.send(JSON.stringify({ mac: mac, ap: ap, nome: nomeVal, setor: setorVal }));
+  }
+</script>
+
+</body>
+</html>
