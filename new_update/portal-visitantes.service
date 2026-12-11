@@ -1,0 +1,20 @@
+[Unit]
+Description=Portal de Visitantes Maystar (captive portal UniFi)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/visitantes
+# Escuta so no IP secundario (rede principal), porta 80.
+ExecStart=/visitantes/venv/bin/uvicorn app:app --host 192.168.1.61 --port 80
+Restart=always
+RestartSec=5
+User=root
+Environment=UNIFI_URL=https://192.168.1.254
+Environment=UNIFI_USER=COLOQUE_O_USUARIO
+Environment=UNIFI_PASSWORD=COLOQUE_A_SENHA
+Environment=UNIFI_SITE=default
+Environment=TEMPO_MINUTOS=60
+
+[Install]
+WantedBy=multi-user.target

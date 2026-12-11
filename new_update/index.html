@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#7f1d16"/>
+  <title>Maystar Group — Rede de Visitantes</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand:      #c0392b;
+      --brand-dark: #96281b;
+      --brand-deep: #5c1710;
+      --brand-soft: #fdf1f0;
+      --bg:         #f3f4f6;
+      --card:       #ffffff;
+      --text:       #15181e;
+      --muted:      #667085;
+      --line:       #e4e7ec;
+      --field:      #f9fafb;
+      --ok:         #15803d;
+      --error:      #b42318;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#0f1115; --card:#181b21; --text:#f2f4f7; --muted:#98a2b3;
+        --line:#2b303a; --field:#1f232b; --brand-soft:#2a1714; --ok:#4ade80; --error:#f97066;
+      }
+    }
+
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      display: flex;
+      justify-content: center;
+    }
+
+    .wrap { width: 100%; max-width: 460px; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ---------- Topo ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 44px 28px 84px;
+      color: #fff;
+      background: linear-gradient(155deg, var(--brand-deep) 0%, var(--brand-dark) 48%, var(--brand) 120%);
+    }
+    .hero::before, .hero::after {
+      content: ""; position: absolute; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,.14);
+    }
+    .hero::before { width: 360px; height: 360px; right: -140px; top: -150px; }
+    .hero::after  { width: 220px; height: 220px; right: -70px;  top: -80px; }
+    .hero > * { position: relative; z-index: 1; }
+
+    .logo {
+      width: 52px; height: 52px; border-radius: 15px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.28);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 22px;
+    }
+    .logo svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+    h1 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 10px; }
+    .lead { font-size: 15px; color: rgba(255,255,255,.82); max-width: 32ch; }
+
+    /* ---------- Cartão ---------- */
+    .main { flex: 1; padding: 0 16px; margin-top: -56px; position: relative; z-index: 2; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px -18px rgba(16,24,40,.35);
+      padding: 26px 22px 24px;
+    }
+
+    .field { margin-bottom: 20px; }
+    .label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+
+    .input {
+      width: 100%; height: 50px; padding: 0 14px;
+      font-size: 16px; font-family: inherit; color: var(--text);
+      background: var(--field); border: 1.5px solid var(--line); border-radius: 12px;
+      outline: none; -webkit-appearance: none; appearance: none;
+      transition: border-color .15s, box-shadow .15s, background .15s;
+    }
+    .input::placeholder { color: #98a2b3; }
+    .input:focus { border-color: var(--brand); background: var(--card); box-shadow: 0 0 0 4px rgba(192,57,43,.14); }
+
+    /* Setor: botões de escolha */
+    .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chip { position: relative; min-width: 0; }
+    @media (max-width: 430px) {
+      .chips { grid-template-columns: repeat(2, 1fr); }
+      .chip:first-child { grid-column: 1 / -1; }
+    }
+    .chip input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+    .chip span {
+      display: flex; align-items: center; justify-content: center;
+      height: 48px; padding: 0 8px; border-radius: 12px;
+      font-size: 14px; font-weight: 600; color: var(--muted);
+      background: var(--field); border: 1.5px solid var(--line);
+      transition: all .15s; text-align: center;
+    }
+    .chip input:checked + span { color: var(--brand-dark); background: var(--brand-soft); border-color: var(--brand); }
+    .chip input:focus + span { box-shadow: 0 0 0 4px rgba(192,57,43,.14); }
+    @media (prefers-color-scheme: dark) { .chip input:checked + span { color: #fda29b; } }
+
+    /* Termos */
+    details { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; background: var(--field); }
+    summary {
+      list-style: none; cursor: pointer; padding: 13px 14px;
+      font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 18px; font-weight: 400; color: var(--muted); }
+    details[open] summary::after { content: "\2212"; }
+    .terms { padding: 0 14px 14px; font-size: 13px; color: var(--muted); }
+    .terms li { margin: 6px 0 0 18px; }
+
+    .check { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 22px; cursor: pointer; }
+    .check input {
+      flex: none; width: 22px; height: 22px; margin-top: 1px; cursor: pointer;
+      accent-color: var(--brand);
+    }
+    .check span { font-size: 14px; color: var(--muted); }
+
+    .btn {
+      width: 100%; height: 54px; border: 0; border-radius: 14px; cursor: pointer;
+      font-family: inherit; font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: #fff;
+      background: linear-gradient(180deg, var(--brand) 0%, var(--brand-dark) 100%);
+      box-shadow: 0 10px 20px -10px rgba(150,40,27,.7);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: transform .1s, box-shadow .15s, opacity .15s;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+
+    .status { min-height: 22px; margin-top: 14px; font-size: 14px; text-align: center; }
+    .status.error   { color: var(--error); }
+    .status.loading { color: var(--muted); }
+
+    .spinner {
+      width: 18px; height: 18px; flex: none; border-radius: 50%;
+      border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Sucesso ---------- */
+    .done { text-align: center; padding: 38px 22px 34px; display: none; }
+    .done.show { display: block; }
+    .done .tick {
+      width: 76px; height: 76px; margin: 0 auto 20px; border-radius: 50%;
+      background: rgba(21,128,61,.12); display: flex; align-items: center; justify-content: center;
+    }
+    .done .tick svg { width: 38px; height: 38px; stroke: var(--ok); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s .15s ease forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .done h2 { font-size: 22px; letter-spacing: -.02em; margin-bottom: 8px; }
+    .done p { color: var(--muted); font-size: 15px; }
+    .bar { height: 4px; border-radius: 4px; background: var(--line); margin: 24px auto 0; max-width: 220px; overflow: hidden; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--ok); animation: fill 2.2s linear forwards; }
+    @keyframes fill { to { width: 100%; } }
+
+    .footer { padding: 22px 16px calc(22px + env(safe-area-inset-bottom)); text-align: center; font-size: 12px; color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } }
+    @media (min-width: 520px) {
+      body { align-items: center; padding: 28px 0; }
+      .wrap { min-height: 0; border-radius: 26px; overflow: hidden; background: var(--bg); box-shadow: 0 30px 70px -30px rgba(16,24,40,.45); }
+      .main { flex: none; padding-bottom: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1.5 8.5C4.5 5.5 8.5 3.75 12 3.75s7.5 1.75 10.5 4.75"/>
+          <path d="M5 12c1.9-1.9 4.3-3 7-3s5.1 1.1 7 3"/>
+          <path d="M8.5 15.5c1-1 2.2-1.5 3.5-1.5s2.5.5 3.5 1.5"/>
+          <circle cx="12" cy="19" r="1.2" fill="white" stroke="none"/>
+        </svg>
+      </div>
+      <p class="eyebrow">Maystar Group</p>
+      <h1>Rede de visitantes</h1>
+      <p class="lead">Informe seus dados para acessar a internet.</p>
+    </header>
+
+    <main class="main">
+      <section class="card" id="cartao">
+        <div class="field">
+          <label class="label" for="nome">Nome completo</label>
+          <input class="input" type="text" id="nome" placeholder="Ex.: João da Silva" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <span class="label" id="lblSetor">Setor</span>
+          <div class="chips" role="radiogroup" aria-labelledby="lblSetor">
+            <label class="chip"><input type="radio" name="setor" value="Administrativo" /><span>Administrativo</span></label>
+            <label class="chip"><input type="radio" name="setor" value="Produção" /><span>Produção</span></label>
+            <label class="chip"><input type="radio" name="setor" value="Externo" /><span>Externo</span></label>
+          </div>
+        </div>
+
+        <details>
+          <summary>Termos de uso da rede</summary>
+          <ul class="terms">
+            <li>O acesso é fornecido exclusivamente para fins profissionais e legítimos.</li>
+            <li>É proibido acessar conteúdo ilegal ou realizar downloads não autorizados.</li>
+            <li>O tráfego pode ser monitorado e registrado pela equipe de TI da Maystar Group.</li>
+            <li>O acesso pode ser encerrado a qualquer momento sem aviso prévio.</li>
+            <li>A Maystar Group não se responsabiliza por danos decorrentes do uso indevido desta rede.</li>
+          </ul>
+        </details>
+
+        <label class="check" for="aceitar">
+          <input type="checkbox" id="aceitar" />
+          <span>Li e concordo com os Termos de Uso e confirmo que minhas informações são verdadeiras.</span>
+        </label>
+
+        <button class="btn" id="btnLogin" type="button" disabled>Conectar à internet</button>
+        <div class="status" id="status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card done" id="sucesso" aria-live="polite">
+        <div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>Acesso liberado</h2>
+        <p id="boasVindas">Bem-vindo(a)! Redirecionando…</p>
+        <div class="bar"><i></i></div>
+      </section>
+    </main>
+
+    <footer class="footer">Maystar Group &bull; TI Corporativo &bull; Uso monitorado</footer>
+  </div>
+
+<script>
+  var btnLogin = document.getElementById('btnLogin');
+  var aceitar  = document.getElementById('aceitar');
+  var nome     = document.getElementById('nome');
+  var radios   = document.getElementsByName('setor');
+
+  function setorSelecionado() {
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked) return radios[i].value;
+    }
+    return '';
+  }
+
+  function verificarCampos() {
+    btnLogin.disabled = !(
+      aceitar.checked &&
+      nome.value.trim().length >= 3 &&
+      setorSelecionado() !== ''
+    );
+  }
+
+  aceitar.addEventListener('change', verificarCampos);
+  nome.addEventListener('input', verificarCampos);
+  for (var r = 0; r < radios.length; r++) radios[r].addEventListener('change', verificarCampos);
+  btnLogin.addEventListener('click', autorizarAcesso);
+
+  function getParam(name) {
+    var search = window.location.search.substring(1);
+    var vars = search.split('&');
+    for (var i = 0; i < vars.length; i++) {
+      var pair = vars[i].split('=');
+      if (decodeURIComponent(pair[0]) === name)
+        return decodeURIComponent(pair[1] || '');
+    }
+    return null;
+  }
+
+  function setStatus(msg, tipo) {
+    var el = document.getElementById('status');
+    el.className = 'status ' + (tipo || '');
+    el.textContent = msg;
+  }
+
+  function botao(carregando) {
+    btnLogin.innerHTML = carregando
+      ? '<span class="spinner"></span> Liberando acesso…'
+      : 'Conectar à internet';
+  }
+
+  function autorizarAcesso() {
+    var mac      = getParam('id');
+    var ap       = getParam('ap');
+    var url      = getParam('url');
+    var nomeVal  = nome.value.trim();
+    var setorVal = setorSelecionado();
+
+    if (!mac) {
+      setStatus('Parâmetro de identificação ausente. Reconecte ao Wi-Fi.', 'error');
+      return;
+    }
+
+    btnLogin.disabled = true;
+    botao(true);
+    setStatus('', '');
+
+    function falhar(msg) {
+      setStatus(msg, 'error');
+      botao(false);
+      btnLogin.disabled = false;
+    }
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/authorize', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+
+    xhr.onreadystatechange = function() {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status !== 200) { falhar('Erro de comunicação com o servidor. Tente novamente.'); return; }
+      var data;
+      try { data = JSON.parse(xhr.responseText); }
+      catch (e) { falhar('Erro ao processar a resposta do servidor.'); return; }
+
+      if (data.success) {
+        document.getElementById('cartao').style.display = 'none';
+        document.getElementById('boasVindas').textContent = 'Bem-vindo(a), ' + nomeVal + '. Redirecionando…';
+        document.getElementById('sucesso').className = 'card done show';
+        setTimeout(function() {
+          window.location.href = url || 'http://www.google.com';
+        }, 2200);
+      } else {
+        falhar(data.message || 'Não foi possível liberar o acesso.');
+      }
+    };
+
+    xhr.onerror = function() { falhar('Erro de comunicação com o servidor. Tente novamente.'); };
+
+    xhr.send(JSON.stringify({ mac: mac, ap: ap, nome: nomeVal, setor: setorVal }));
+  }
+</script>
+</body>
+</html>
